@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍕 Pizzería Combinatoria - Aventura de Aprendizaje</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .game-container {
+            background: white;
+            border-radius: 40px;
+            padding: 30px;
+            max-width: 900px;
+            width: 100%;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.15);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .game-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, transparent 70%);
+            animation: rotate 30s linear infinite;
+            pointer-events: none;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header h1 {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2.8em;
+            background: linear-gradient(45deg, #ff6b6b, #ffd93d, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.1);
+            animation: bounce 2s ease infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .level-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .level-dot {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            transition: all 0.3s;
+            border: 4px solid #ddd;
+            background: #f0f0f0;
+        }
+        
+        .level-dot.active {
+            border-color: #4ecdc4;
+            background: #4ecdc4;
+            color: white;
+            transform: scale(1.2);
+            box-shadow: 0 5px 20px rgba(78,205,196,0.4);
+        }
+        
+        .level-dot.completed {
+            border-color: #95e1d3;
+            background: #95e1d3;
+            color: white;
+        }
+        
+        .audio-section {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fab1a0 100%);
+            border-radius: 25px;
+            padding: 25px;
+            margin-bottom: 25px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            border: 4px solid #fff;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .mascot {
+            font-size: 4em;
+            margin-bottom: 10px;
+            animation: wave 2s ease infinite;
+            display: inline-block;
+        }
+        
+        @keyframes wave {
+            0%, 100% { transform: rotate(-10deg); }
+            50% { transform: rotate(10deg); }
+        }
+        
+        .audio-btn {
+            background: white;
+            border: none;
+            border-radius: 50px;
+            padding: 18px 35px;
+            font-size: 1.3em;
+            font-family: 'Fredoka One', cursive;
+            color: #ff6b6b;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin: 10px;
+        }
+        
+        .audio-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.2);
+        }
+        
+        .audio-btn:active {
+            transform: translateY(-2px);
+        }
+        
+        .audio-btn.playing {
+            animation: heartbeat 1s infinite;
+        }
+        
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .concept-text {
+            margin-top: 15px;
+            font-size: 1.2em;
+            color: #2d3436;
+            font-weight: 700;
+            line-height: 1.6;
+            background: rgba(255,255,255,0.8);
+            padding: 15px;
+            border-radius: 15px;
+            display: none;
+        }
+        
+        .game-area {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 25px;
+            padding: 25px;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+            border: 4px solid #fff;
+        }
+        
+        .level-title {
+            text-align: center;
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.8em;
+            color: #6c5ce7;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 0px #fff;
+        }
+        
+        .level-description {
+            background: #dfe6e9;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.1em;
+            color: #2d3436;
+            border-left: 6px solid #74b9ff;
+        }
+        
+        .score-board {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .score-item {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 20px;
+            font-weight: 900;
+            font-size: 1.1em;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .score-item.success {
+            color: #00b894;
+            border: 3px solid #00b894;
+        }
+        
+        .score-item.error {
+            color: #d63031;
+            border: 3px solid #d63031;
+        }
+        
+        .ingredients-section h3 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #2d3436;
+            font-size: 1.4em;
+        }
+        
+        .ingredients-grid {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+        
+        .ingredient {
+            width: 100px;
+            height: 100px;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 2.5em;
+            background: white;
+            border: 4px solid #dfe6e9;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        .ingredient:hover {
+            transform: translateY(-8px) rotate(3deg);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+            border-color: #74b9ff;
+        }
+        
+        .ingredient.selected {
+            border-color: #6c5ce7;
+            background: #e8e0ff;
+            transform: scale(1.15);
+            box-shadow: 0 10px 30px rgba(108,92,231,0.3);
+            animation: selectedPulse 1s infinite;
+        }
+        
+        @keyframes selectedPulse {
+            0%, 100% { box-shadow: 0 10px 30px rgba(108,92,231,0.3); }
+            50% { box-shadow: 0 15px 40px rgba(108,92,231,0.5); }
+        }
+        
+        .ingredient.error-shake {
+            animation: shake 0.5s;
+            border-color: #ff7675;
+            background: #ffe0e0;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        .ingredient.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            filter: grayscale(0.8);
+        }
+        
+        .ingredient-name {
+            font-size: 0.35em;
+            margin-top: 8px;
+            font-weight: 700;
+            color: #636e72;
+        }
+        
+        .ingredient-count {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: #ff6b6b;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6em;
+            font-weight: 900;
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.3s;
+        }
+        
+        .ingredient.selected-once .ingredient-count {
+            opacity: 1;
+            transform: scale(1);
+            background: #ffd93d;
+            color: #333;
+        }
+        
+        .ingredient.selected-twice .ingredient-count {
+            opacity: 1;
+            transform: scale(1);
+            background: #ff6b6b;
+        }
+        
+        .pizza-preview {
+            text-align: center;
+            margin: 25px 0;
+            padding: 30px;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .pizza-preview::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #ff6b6b, #ffd93d, #4ecdc4, #ff6b6b);
+            background-size: 300% 100%;
+            animation: gradientMove 3s linear infinite;
+        }
+        
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 300% 50%; }
+        }
+        
+        .pizza-emoji {
+            font-size: 5em;
+            margin-bottom: 15px;
+            animation: float 3s ease infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        .current-mix {
+            font-size: 1.4em;
+            color: #2d3436;
+            min-height: 40px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 30px;
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn:hover::before {
+            left: 100%;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(0,184,148,0.3);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #ff7675 0%, #d63031 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(255,118,117,0.3);
+        }
+        
+        .btn-info {
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(116,185,255,0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-5px) scale(1.05);
+        }
+        
+        .btn:active {
+            transform: translateY(-2px);
+        }
+        
+        .progress-container {
+            margin-top: 25px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #dfe6e9;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b6b 0%, #ffd93d 50%, #4ecdc4 100%);
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 900;
+            font-size: 1em;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .message {
+            text-align: center;
+            padding: 20px;
+            border-radius: 20px;
+            margin-top: 20px;
+            font-weight: 700;
+            font-size: 1.2em;
+            display: none;
+            animation: slideIn 0.5s ease;
+            position: relative;
+            z-index: 1;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 3px solid #00b894;
+        }
+        
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 3px solid #ff7675;
+        }
+        
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 3px solid #74b9ff;
+        }
+        
+        .combinations-found {
+            margin-top: 25px;
+            padding: 20px;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .combinations-found h4 {
+            margin-bottom: 15px;
+            color: #2d3436;
+            text-align: center;
+            font-size: 1.3em;
+        }
+        
+        .combinations-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+        }
+        
+        .combination-tag {
+            background: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-size: 1em;
+            font-weight: 700;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 5px 15px rgba(108,92,231,0.3);
+            transition: all 0.3s;
+        }
+        
+        .combination-tag:hover {
+            transform: translateY(-3px) scale(1.1);
+        }
+        
+        @keyframes popIn {
+            0% { 
+                opacity: 0;
+                transform: scale(0) rotate(-180deg);
+            }
+            100% { 
+                opacity: 1;
+                transform: scale(1) rotate(0);
+            }
+        }
+        
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: none;
+            z-index: 1000;
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            animation: fall linear forwards;
+        }
+        
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+            }
+        }
+        
+        .final-stats {
+            display: none;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 25px;
+            text-align: center;
+            margin-top: 20px;
+            animation: fadeIn 1s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .final-stats h2 {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .stat-card {
+            background: rgba(255,255,255,0.2);
+            padding: 20px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .stat-number {
+            font-size: 3em;
+            font-weight: 900;
+            display: block;
+        }
+        
+        .stat-label {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+        
+        .start-screen {
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .start-screen h2 {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2em;
+            color: #6c5ce7;
+            margin-bottom: 20px;
+        }
+        
+        .start-screen p {
+            font-size: 1.2em;
+            color: #636e72;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .hint-box {
+            background: #fff3cd;
+            border: 3px dashed #ffc107;
+            padding: 15px;
+            border-radius: 15px;
+            margin-top: 15px;
+            font-size: 1em;
+            color: #856404;
+            display: none;
+        }
+        
+        .floating-emoji {
+            position: fixed;
+            font-size: 2em;
+            pointer-events: none;
+            animation: floatUp 2s ease forwards;
+            z-index: 999;
+        }
+        
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100px) scale(1.5);
+            }
+        }
+        
+        .repeat-indicator {
+            display: inline-block;
+            background: #ff6b6b;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            margin-left: 10px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- Pantalla de inicio -->
+        <div id="start-screen" class="start-screen">
+            <div class="mascot">👨‍🍳</div>
+            <h2>¡Bienvenido a la Pizzería Combinatoria!</h2>
+            <p>Aprenderás sobre combinaciones de una manera divertida. ¿Listo para ser un chef matemático?</p>
+            <button class="btn btn-primary" onclick="startGame()" style="font-size: 1.3em; padding: 20px 40px;">
+                🚀 ¡Comenzar Aventura!
+            </button>
+        </div>
+        
+        <!-- Juego principal (inicialmente oculto) -->
+        <div id="game-content" class="hidden">
+            <div class="header">
+                <h1>🍕 Pizzería Combinatoria 🍕</h1>
+            </div>
+            
+            <!-- Indicador de niveles -->
+            <div class="level-indicator">
+                <div class="level-dot active" id="dot-1">1</div>
+                <div class="level-dot" id="dot-2">2</div>
+                <div class="level-dot" id="dot-3">3</div>
+                <div class="level-dot" id="dot-4">4</div>
+                <div class="level-dot" id="dot-5">5</div>
+            </div>
+            
+            <!-- Sección de audio -->
+            <div class="audio-section">
+                <div class="mascot" id="mascot-emoji">🧸</div>
+                <br>
+                <button class="audio-btn" onclick="playLevelAudio()">
+                    <span id="audio-icon">🔊</span>
+                    <span id="audio-text">Escuchar instrucciones</span>
+                </button>
+                <button class="audio-btn btn-info" onclick="playConceptAudio()">
+                    <span>📚</span>
+                    <span>¿Qué son las combinaciones?</span>
+                </button>
+                <div class="concept-text" id="concept-text"></div>
+            </div>
+            
+            <!-- Área de juego -->
+            <div class="game-area">
+                <div class="level-title" id="level-title">
+                    Nivel 1: Con Repetición
+                    <span class="repeat-indicator" id="repeat-badge">✓ Repetir permitido</span>
+                </div>
+                <div class="level-description" id="level-description">
+                    ¡Puedes usar el mismo ingrediente dos veces! Toca el mismo ingrediente dos veces para hacer una pizza doble.
+                </div>
+                
+                <!-- Marcador -->
+                <div class="score-board">
+                    <div class="score-item success">
+                        ✅ Aciertos: <span id="success-count">0</span>
+                    </div>
+                    <div class="score-item error">
+                        ❌ Errores: <span id="error-count">0</span>
+                    </div>
+                </div>
+                
+                <!-- Ingredientes -->
+                <div class="ingredients-section">
+                    <h3>🥄 Toca los ingredientes (puedes tocar el mismo 2 veces):</h3>
+                    <div class="ingredients-grid" id="ingredients-grid"></div>
+                </div>
+                
+                <!-- Pista visual -->
+                <div class="hint-box" id="hint-box">
+                    💡 Toca el mismo ingrediente dos veces para hacer una pizza doble (ej: Queso + Queso)
+                </div>
+                
+                <!-- Vista previa -->
+                <div class="pizza-preview">
+                    <div class="pizza-emoji">🍕</div>
+                    <div class="current-mix" id="current-mix">Selecciona tus ingredientes...</div>
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" onclick="addCombination()">
+                            ✅ Crear Pizza
+                        </button>
+                        <button class="btn btn-secondary" onclick="clearSelection()">
+                            🔄 Limpiar
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Progreso -->
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-bar" style="width: 0%">0%</div>
+                    </div>
+                </div>
+                
+                <!-- Mensajes -->
+                <div class="message" id="message"></div>
+            </div>
+            
+            <!-- Combinaciones encontradas -->
+            <div class="combinations-found">
+                <h4>🍕 Tu Colección de Pizzas:</h4>
+                <div class="combinations-list" id="combinations-list">
+                    <p style="color: #999; font-style: italic;">Aún no has creado pizzas... ¡Animate!</p>
+                </div>
+            </div>
+            
+            <!-- Estadísticas finales -->
+            <div class="final-stats" id="final-stats">
+                <h2>🏆 ¡Felicidades Chef! 🏆</h2>
+                <p style="font-size: 1.2em; margin-bottom: 20px;">Has completado todos los niveles</p>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-number" id="final-success">0</span>
+                        <span class="stat-label">Pizzas Creadas</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number" id="final-errors">0</span>
+                        <span class="stat-label">Errores</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number" id="final-accuracy">0%</span>
+                        <span class="stat-label">Precisión</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number" id="final-total">0</span>
+                        <span class="stat-label">Total Intentos</span>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="restartGame()" style="margin-top: 20px; font-size: 1.2em;">
+                    🔄 Jugar de Nuevo
+                </button>
+            </div>
+        </div>
+        
+        <!-- Celebración -->
+        <div class="celebration" id="celebration"></div>
+    </div>
+
+    <script>
+        // Datos del juego
+        const ingredients = [
+            { emoji: '🧀', name: 'Queso', id: 'queso' },
+            { emoji: '🍄', name: 'Champiñón', id: 'champiñon' },
+            { emoji: '🍖', name: 'Pepperoni', id: 'pepperoni' },
+            { emoji: '🫑', name: 'Pimiento', id: 'pimiento' },
+            { emoji: '🍍', name: 'Piña', id: 'piña' }
+        ];
+        
+        // Configuración de niveles
+        const levels = [
+            {
+                id: 1,
+                name: "Con Repetición",
+                mode: 'repeat',
+                ingredients: 3,
+                description: "¡Puedes usar el mismo ingrediente dos veces! Toca el mismo ingrediente dos veces para hacer una pizza doble.",
+                audioText: "¡Hola pequeño chef! Bienvenido al Nivel 1. Aquí aprenderás combinaciones CON repetición. Esto significa que puedes usar el mismo ingrediente dos veces. Toca queso y luego toca queso otra vez para hacer una pizza de doble queso. ¡Intenta con todos los ingredientes!",
+                mascot: '🧸',
+                hint: "💡 Toca el mismo ingrediente dos veces para hacer una pizza doble (ej: Queso + Queso)"
+            },
+            {
+                id: 2,
+                name: "Sin Repetición",
+                mode: 'no-repeat',
+                ingredients: 3,
+                description: "¡Cuidado! No puedes repetir ingredientes. Debes elegir dos ingredientes diferentes.",
+                audioText: "¡Excelente! Nivel 2. Ahora aprenderás combinaciones SIN repetición. Esto significa que NO puedes usar el mismo ingrediente dos veces. Si tocas queso, no puedes volver a tocar queso. Debes elegir dos ingredientes diferentes. ¡Cuidado si intentas repetir!",
+                mascot: '🐱',
+                hint: "⚠️ Atención: Si tocas el mismo ingrediente dos veces, ¡marcará error!"
+            },
+            {
+                id: 3,
+                name: "Con Repetición - 4 Ingredientes",
+                mode: 'repeat',
+                ingredients: 4,
+                description: "¡Más ingredientes! Puedes repetir y ahora tienes 4 opciones diferentes. Incluye las dobles!",
+                audioText: "¡Nivel 3! Ahora tienes 4 ingredientes y puedes repetirlos. Puedes hacer queso con queso, champiñón con champiñón, ¡y todas las combinaciones dobles que quieras! También puedes mezclar diferentes. ¡Encuentra todas las posibles!",
+                mascot: '🦊',
+                hint: "💡 Recuerda: ¡Las pizzas dobles cuentan! (Queso+Queso, Champiñón+Champiñón...)"
+            },
+            {
+                id: 4,
+                name: "Sin Repetición - 4 Ingredientes",
+                mode: 'no-repeat',
+                ingredients: 4,
+                description: "4 ingredientes pero sin repetir. Solo combinaciones de ingredientes diferentes.",
+                audioText: "Nivel 4. Tienes 4 ingredientes pero NO puedes repetir. Solo puedes hacer combinaciones con ingredientes diferentes. Si intentas usar el mismo ingrediente dos veces, ¡el juego te dirá que es un error! Piensa bien antes de elegir.",
+                mascot: '🦁',
+                hint: "⚠️ Solo combinaciones diferentes: Queso+Champiñón sí, Queso+Queso ¡no!"
+            },
+            {
+                id: 5,
+                name: "Desafío Final - 5 Ingredientes",
+                mode: 'no-repeat',
+                ingredients: 5,
+                description: "¡El gran desafío! 5 ingredientes, sin repetición. ¿Puedes encontrar todas las combinaciones diferentes?",
+                audioText: "¡Nivel Final! Eres un chef experto. Tienes 5 ingredientes y no puedes repetir. Este es el desafío más grande. Debes encontrar todas las combinaciones posibles usando ingredientes diferentes. ¡Demuestra que eres el mejor!",
+                mascot: '🦄',
+                hint: "🎯 Desafío: Encuentra todas las combinaciones de 2 ingredientes diferentes de 5 opciones"
+            }
+        ];
+        
+        // Estado del juego
+        let currentLevel = 0;
+        let selectedIngredients = []; // Array de índices (puede tener duplicados en modo repeat)
+        let foundCombinations = [];
+        let successCount = 0;
+        let errorCount = 0;
+        let isAudioPlaying = false;
+        
+        // Iniciar juego
+        function startGame() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('game-content').classList.remove('hidden');
+            loadLevel(0);
+        }
+        
+        // Cargar nivel
+        function loadLevel(levelIndex) {
+            currentLevel = levelIndex;
+            const level = levels[levelIndex];
+            
+            // Actualizar UI
+            document.getElementById('level-title').innerHTML = `
+                Nivel ${level.id}: ${level.name}
+                <span class="repeat-indicator" id="repeat-badge" style="background: ${level.mode === 'repeat' ? '#00b894' : '#d63031'}">
+                    ${level.mode === 'repeat' ? '✓ Repetir permitido' : '✗ Sin repetición'}
+                </span>
+            `;
+            document.getElementById('level-description').textContent = level.description;
+            document.getElementById('mascot-emoji').textContent = level.mascot;
+            document.getElementById('concept-text').textContent = level.audioText;
+            
+            // Actualizar indicadores de nivel
+            document.querySelectorAll('.level-dot').forEach((dot, index) => {
+                dot.classList.remove('active', 'completed');
+                if (index < levelIndex) dot.classList.add('completed');
+                if (index === levelIndex) dot.classList.add('active');
+            });
+            
+            // Resetear selección
+            selectedIngredients = [];
+            foundCombinations = [];
+            renderIngredients();
+            updateCombinationsList();
+            updateProgress();
+            clearSelection();
+            
+            // Mostrar pista
+            const hintBox = document.getElementById('hint-box');
+            hintBox.textContent = level.hint;
+            hintBox.style.display = 'block';
+            
+            // Reproducir audio automáticamente después de 1 segundo
+            setTimeout(() => playLevelAudio(), 1000);
+        }
+        
+        // Renderizar ingredientes
+        function renderIngredients() {
+            const grid = document.getElementById('ingredients-grid');
+            grid.innerHTML = '';
+            
+            const level = levels[currentLevel];
+            const availableIngs = ingredients.slice(0, level.ingredients);
+            
+            availableIngs.forEach((ing, index) => {
+                const div = document.createElement('div');
+                div.className = 'ingredient';
+                div.innerHTML = `
+                    ${ing.emoji}
+                    <span class="ingredient-name">${ing.name}</span>
+                    <div class="ingredient-count">2</div>
+                `;
+                div.onclick = () => selectIngredient(index);
+                div.id = `ing-${index}`;
+                grid.appendChild(div);
+            });
+        }
+        
+        // Seleccionar ingrediente
+        function selectIngredient(index) {
+            const element = document.getElementById(`ing-${index}`);
+            const level = levels[currentLevel];
+            
+            // Verificar si ya está seleccionado este índice específico
+            const alreadySelectedIndex = selectedIngredients.indexOf(index);
+            
+            if (alreadySelectedIndex !== -1) {
+                // Ya está seleccionado, verificar si es modo repetición
+                if (level.mode === 'no-repeat') {
+                    // ERROR: Intentando repetir en modo sin repetición
+                    element.classList.add('error-shake');
+                    showMessage('¡Error! No puedes usar el mismo ingrediente dos veces en este nivel. ¡Elige uno diferente!', 'error');
+                    createFloatingEmoji('❌', element);
+                    errorCount++;
+                    updateScoreBoard();
+                    
+                    setTimeout(() => {
+                        element.classList.remove('error-shake');
+                    }, 500);
+                    return;
+                } else {
+                    // Modo repetición: permitir seleccionar el mismo de nuevo (hasta 2 veces)
+                    // Verificar cuántas veces ya está seleccionado
+                    const count = selectedIngredients.filter(i => i === index).length;
+                    
+                    if (count >= 2) {
+                        showMessage('¡Solo puedes usar el mismo ingrediente máximo 2 veces!', 'error');
+                        return;
+                    }
+                    
+                    // Agregar segunda vez
+                    selectedIngredients.push(index);
+                    element.classList.remove('selected-once');
+                    element.classList.add('selected-twice');
+                    createFloatingEmoji('2️⃣', element);
+                    updatePreview();
+                    return;
+                }
+            }
+            
+            // Verificar límite de 2 ingredientes totales
+            if (selectedIngredients.length >= 2) {
+                showMessage('¡Solo necesitas 2 ingredientes! Crea la pizza o limpia para empezar de nuevo.', 'error');
+                errorCount++;
+                updateScoreBoard();
+                return;
+            }
+            
+            // Agregar primera vez
+            selectedIngredients.push(index);
+            element.classList.add('selected');
+            element.classList.add('selected-once');
+            createFloatingEmoji('✨', element);
+            updatePreview();
+            
+            // Mensaje positivo si es repetición
+            if (level.mode === 'repeat' && selectedIngredients.length === 2 && selectedIngredients[0] === selectedIngredients[1]) {
+                showMessage('¡Perfecto! Estás haciendo una pizza doble. ¡Repetición!', 'info');
+            }
+        }
+        
+        // Actualizar vista previa
+        function updatePreview() {
+            const preview = document.getElementById('current-mix');
+            
+            if (selectedIngredients.length === 0) {
+                preview.textContent = 'Selecciona tus ingredientes...';
+                preview.style.color = '#636e72';
+            } else if (selectedIngredients.length === 1) {
+                const ing = ingredients[selectedIngredients[0]];
+                preview.innerHTML = `${ing.emoji} ${ing.name} <span style="color: #74b9ff;">+ ... (falta uno más)</span>`;
+                preview.style.color = '#2d3436';
+            } else {
+                const ing1 = ingredients[selectedIngredients[0]];
+                const ing2 = ingredients[selectedIngredients[1]];
+                
+                // Ordenar alfabéticamente para consistencia visual
+                const sorted = [ing1, ing2].sort((a, b) => a.name.localeCompare(b.name));
+                
+                // Verificar si es repetición
+                const isRepeat = selectedIngredients[0] === selectedIngredients[1];
+                const repeatText = isRepeat ? ' <span style="color: #ff6b6b; font-size: 0.8em;">(¡Doble!)</span>' : '';
+                
+                preview.innerHTML = `<span style="font-size: 1.3em;">${sorted[0].emoji} ${sorted[0].name} + ${sorted[1].emoji} ${sorted[1].name}</span>${repeatText}`;
+                preview.style.color = '#00b894';
+            }
+        }
+        
+        // Agregar combinación
+        function addCombination() {
+            if (selectedIngredients.length !== 2) {
+                showMessage('¡Selecciona 2 ingredientes primero!', 'error');
+                errorCount++;
+                updateScoreBoard();
+                return;
+            }
+            
+            const ing1 = ingredients[selectedIngredients[0]];
+            const ing2 = ingredients[selectedIngredients[1]];
+            const level = levels[currentLevel];
+            
+            // Crear clave única (ordenada alfabéticamente)
+            const sortedIds = [ing1.id, ing2.id].sort();
+            const key = sortedIds.join('+');
+            
+            // Verificar si ya existe
+            if (foundCombinations.some(c => c.key === key)) {
+                showMessage('¡Ya creaste esta pizza! Intenta otra combinación diferente.', 'error');
+                createFloatingEmoji('🔄', document.querySelector('.pizza-preview'));
+                errorCount++;
+                updateScoreBoard();
+                return;
+            }
+            
+            // Verificar modo sin repetición
+            if (level.mode === 'no-repeat' && ing1.id === ing2.id) {
+                showMessage('¡Error! En este nivel no puedes hacer pizzas con ingredientes repetidos.', 'error');
+                errorCount++;
+                updateScoreBoard();
+                return;
+            }
+            
+            // Éxito: Agregar combinación
+            foundCombinations.push({
+                key: key,
+                display: `${ing1.emoji} + ${ing2.emoji}`,
+                name: `${ing1.name} + ${ing2.name}`,
+                isRepeat: ing1.id === ing2.id
+            });
+            
+            successCount++;
+            updateScoreBoard();
+            updateCombinationsList();
+            updateProgress();
+            clearSelection();
+            
+            // Mensaje de éxito personalizado
+            if (ing1.id === ing2.id) {
+                showMessage(`¡Excelente! Pizza de doble ${ing1.name}. ¡Usaste repetición correctamente!`, 'success');
+            } else {
+                showMessage(`¡Delicioso! Pizza de ${ing1.name} con ${ing2.name}`, 'success');
+            }
+            
+            createFloatingEmoji('🎉', document.querySelector('.pizza-emoji'));
+            
+            // Verificar victoria
+            checkWin();
+        }
+        
+        // Actualizar marcador
+        function updateScoreBoard() {
+            document.getElementById('success-count').textContent = successCount;
+            document.getElementById('error-count').textContent = errorCount;
+        }
+        
+        // Crear emoji flotante
+        function createFloatingEmoji(emoji, element) {
+            const rect = element.getBoundingClientRect();
+            const floating = document.createElement('div');
+            floating.className = 'floating-emoji';
+            floating.textContent = emoji;
+            floating.style.left = rect.left + rect.width / 2 + 'px';
+            floating.style.top = rect.top + 'px';
+            document.body.appendChild(floating);
+            
+            setTimeout(() => floating.remove(), 2000);
+        }
+        
+        // Actualizar lista
+        function updateCombinationsList() {
+            const list = document.getElementById('combinations-list');
+            
+            if (foundCombinations.length === 0) {
+                list.innerHTML = '<p style="color: #999; font-style: italic;">Aún no has creado pizzas... ¡Animate!</p>';
+                return;
+            }
+            
+            list.innerHTML = foundCombinations.map((c, i) => `
+                <div class="combination-tag" style="animation-delay: ${i * 0.1}s; ${c.isRepeat ? 'background: linear-gradient(135deg, #ff6b6b 0%, #ffd93d 100%);' : ''}" title="${c.name}">
+                    🍕 ${c.display} ${c.isRepeat ? '2️⃣' : ''}
+                </div>
+            `).join('');
+        }
+        
+        // Actualizar progreso
+        function updateProgress() {
+            const total = calculateTotalCombinations();
+            const percentage = Math.min((foundCombinations.length / total) * 100, 100);
+            
+            const bar = document.getElementById('progress-bar');
+            bar.style.width = percentage + '%';
+            bar.textContent = `${foundCombinations.length}/${total} (${Math.round(percentage)}%)`;
+        }
+        
+        // Calcular total
+        function calculateTotalCombinations() {
+            const level = levels[currentLevel];
+            const n = level.ingredients;
+            
+            if (level.mode === 'no-repeat') {
+                return (n * (n - 1)) / 2;
+            } else {
+                return (n * (n + 1)) / 2;
+            }
+        }
+        
+        // Verificar victoria
+        function checkWin() {
+            const total = calculateTotalCombinations();
+            
+            if (foundCombinations.length === total) {
+                celebrate();
+                
+                setTimeout(() => {
+                    if (currentLevel < levels.length - 1) {
+                        showMessage(`🎉 ¡Nivel completado! Pasando al siguiente...`, 'success');
+                        setTimeout(() => {
+                            loadLevel(currentLevel + 1);
+                        }, 3000);
+                    } else {
+                        showFinalStats();
+                    }
+                }, 1500);
+            }
+        }
+        
+        // Mostrar estadísticas finales
+        function showFinalStats() {
+            document.getElementById('game-content').querySelector('.game-area').style.display = 'none';
+            document.getElementById('game-content').querySelector('.combinations-found').style.display = 'none';
+            document.querySelector('.audio-section').style.display = 'none';
+            document.querySelector('.level-indicator').style.display = 'none';
+            
+            const finalStats = document.getElementById('final-stats');
+            finalStats.style.display = 'block';
+            
+            const totalAttempts = successCount + errorCount;
+            const accuracy = totalAttempts > 0 ? Math.round((successCount / totalAttempts) * 100) : 0;
+            
+            document.getElementById('final-success').textContent = successCount;
+            document.getElementById('final-errors').textContent = errorCount;
+            document.getElementById('final-accuracy').textContent = accuracy + '%';
+            document.getElementById('final-total').textContent = totalAttempts;
+            
+            const title = finalStats.querySelector('h2');
+            if (accuracy >= 90) {
+                title.textContent = '🏆 ¡Chef Maestro! 🏆';
+            } else if (accuracy >= 70) {
+                title.textContent = '⭐ ¡Gran Chef! ⭐';
+            } else {
+                title.textContent = '👨‍🍳 ¡Chef en Entrenamiento! 👨‍🍳';
+            }
+            
+            speakText(`¡Felicidades! Has completado todos los niveles. Creaste ${successCount} pizzas con ${errorCount} errores. Tu precisión fue del ${accuracy} por ciento. ¡Eres un excelente chef matemático!`, 0.9);
+        }
+        
+        // Reiniciar juego
+        function restartGame() {
+            currentLevel = 0;
+            successCount = 0;
+            errorCount = 0;
+            
+            document.getElementById('game-content').querySelector('.game-area').style.display = 'block';
+            document.getElementById('game-content').querySelector('.combinations-found').style.display = 'block';
+            document.querySelector('.audio-section').style.display = 'block';
+            document.querySelector('.level-indicator').style.display = 'flex';
+            document.getElementById('final-stats').style.display = 'none';
+            
+            loadLevel(0);
+        }
+        
+        // Celebración
+        function celebrate() {
+            const celebration = document.getElementById('celebration');
+            celebration.style.display = 'block';
+            celebration.innerHTML = '';
+            
+            const colors = ['#ff6b6b', '#ffd93d', '#4ecdc4', '#6c5ce7', '#fd79a8', '#e17055'];
+            
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.top = '-20px';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                confetti.style.animationDelay = Math.random() * 2 + 's';
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                celebration.appendChild(confetti);
+            }
+            
+            setTimeout(() => {
+                celebration.style.display = 'none';
+            }, 6000);
+        }
+        
+        // Limpiar selección
+        function clearSelection() {
+            selectedIngredients = [];
+            document.querySelectorAll('.ingredient').forEach(el => {
+                el.classList.remove('selected', 'selected-once', 'selected-twice', 'error-shake');
+            });
+            updatePreview();
+        }
+        
+        // Mostrar mensaje
+        function showMessage(text, type) {
+            const msg = document.getElementById('message');
+            msg.textContent = text;
+            msg.className = 'message ' + type;
+            
+            setTimeout(() => {
+                msg.className = 'message';
+            }, 4000);
+        }
+        
+        // Audio: Instrucciones del nivel
+        function playLevelAudio() {
+            const level = levels[currentLevel];
+            speakText(level.audioText, 0.85);
+        }
+        
+        // Audio: Concepto general
+        function playConceptAudio() {
+            const concept = "Las combinaciones son formas de elegir cosas donde no importa el orden. Si tienes manzana y pera, es lo mismo que pera y manzana. Puedes hacer combinaciones con repetición, donde usas lo mismo dos veces, o sin repetición, donde todo es diferente. ¡En esta pizzería aprenderás ambas!";
+            speakText(concept, 0.85);
+        }
+        
+        // Función de texto a voz tierna
+        function speakText(text, rate = 0.9) {
+            if (!('speechSynthesis' in window)) {
+                showMessage('Tu navegador no soporta audio, pero puedes leer las instrucciones en pantalla.', 'info');
+                document.getElementById('concept-text').style.display = 'block';
+                return;
+            }
+            
+            window.speechSynthesis.cancel();
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'es-ES';
+            utterance.rate = rate;
+            utterance.pitch = 1.3;
+            utterance.volume = 1;
+            
+            const voices = window.speechSynthesis.getVoices();
+            const preferredVoice = voices.find(v => 
+                v.name.includes('Female') || 
+                v.name.includes('Mujer') || 
+                v.name.includes('Google español') ||
+                v.name.includes('Monica') ||
+                v.name.includes('Helena')
+            );
+            
+            if (preferredVoice) {
+                utterance.voice = preferredVoice;
+            }
+            
+            const btn = document.querySelector('.audio-btn');
+            
+            utterance.onstart = () => {
+                isAudioPlaying = true;
+                btn.classList.add('playing');
+                document.getElementById('audio-icon').textContent = '🔊';
+                document.getElementById('audio-text').textContent = 'Escuchando...';
+                document.getElementById('mascot-emoji').style.animation = 'wave 0.5s infinite';
+            };
+            
+            utterance.onend = () => {
+                isAudioPlaying = false;
+                btn.classList.remove('playing');
+                document.getElementById('audio-icon').textContent = '🔊';
+                document.getElementById('audio-text').textContent = 'Escuchar instrucciones';
+                document.getElementById('mascot-emoji').style.animation = 'wave 2s ease infinite';
+            };
+            
+            window.speechSynthesis.speak(utterance);
+        }
+        
+        // Cargar voces
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = () => {
+                window.speechSynthesis.getVoices();
+            };
+        }
+    </script>
+</body>
+</html>
